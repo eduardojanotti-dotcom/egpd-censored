@@ -4,16 +4,15 @@ Real-data applications of the paper (Section 5).
 
 Bladder cancer recurrence (data/bladder.csv, from the R package `survival`):
     first recurrence, placebo (rx=1) and thiotepa (rx=2), time = stop / 30.
-INCOR-FMUSP heart failure data: NOT distributed with this repository (the authors
-    are authorized to use them but not to share them). If you have access, pass
-    the file with --incor; otherwise only the bladder analysis is run.
+Colon cancer (data/colon.csv, from the R package `survival`):
+    death from any cause (etype=2), the three arms pooled, time = days / 30.44 (months).
 
 For each dataset the Beta, Bernstein (m=10) and histogram (m=10) EGP models are
 fitted, estimates are printed, and two figures are written to --outdir:
 survival curves (with Kaplan-Meier and an exponential mixture cure model) and
 the fitted perturbation densities h(u).
 
-Usage:  python applications.py [--incor PATH] [--outdir figures]
+Usage:  python applications.py [--outdir figures]
 """
 import argparse
 import os
@@ -55,11 +54,10 @@ def bladder(rx):
     return df["duration"].to_numpy() / 30, df["event"].to_numpy()
 
 
-def incor(path):
-    df = pd.read_csv(path)
-    df = first_episode(df, "CASO_NUMER", "DAT_ENT_PR", "TEMPO")
-    df = df.dropna(subset=["DELTA", "duration"])
-    return df["duration"].to_numpy(), df["DELTA"].to_numpy()
+def colon():
+    df = pd.read_csv(os.path.join(HERE, "..", "data", "colon.csv"))
+    df = df[(df["etype"] == 2) & (df["time"] > 0)]
+    return df["time"].to_numpy() / 30.44, df["status"].to_numpy()
 
 
 def fit_and_plot(name, time, event, lim_sup, surv_png, pert_png, outdir, m=10):
@@ -109,17 +107,13 @@ def fit_and_plot(name, time, event, lim_sup, surv_png, pert_png, outdir, m=10):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--incor", help="path to the INCOR-FMUSP csv (not distributed)")
     ap.add_argument("--outdir", default="figures")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
 
     t, e = bladder(1); fit_and_plot("Bladder, placebo", t, e, 5, "b4.png", "b5.png", a.outdir)
     t, e = bladder(2); fit_and_plot("Bladder, thiotepa", t, e, 5, "a4.png", "a5.png", a.outdir)
-    if a.incor:
-        t, e = incor(a.incor); fit_and_plot("INCOR heart failure", t, e, 300, "c4.png", "c5.png", a.outdir)
-    else:
-        print("\nINCOR data not provided (--incor); skipped.")
+    t, e = colon(); fit_and_plot("Colon cancer, death", t, e, 300, "d4.png", "d5.png", a.outdir)
 
 
 if __name__ == "__main__":

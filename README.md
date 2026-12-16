@@ -28,6 +28,7 @@ simulation/summary_tables.py     Tables S1–S11 of the Supplementary Material
 applications/applications.py     real-data applications (Section 5) and Figures
 applications/bootstrap.py        bootstrap standard errors (Tables 3 and 4)
 data/bladder.csv                 bladder cancer recurrence data (R package survival)
+data/colon.csv                   colon cancer data (R package survival)
 results/simulation_results.csv.gz  simulation output used in the paper
 ```
 
@@ -57,7 +58,7 @@ survival = 1 - model.cdf(np.array([1.0, 5.0]))
 ## Reproducing the paper
 
 ```bash
-# Section 5: estimates and figures (bladder data only; see "Data" below)
+# Section 5: estimates and figures
 python applications/applications.py --outdir figures
 
 # Section 4: summary tables from the stored simulation output
@@ -82,22 +83,21 @@ safeguard is triggered.
 
 * **Bladder cancer recurrence** (Byar, 1980): distributed with the R package
   [`survival`](https://cran.r-project.org/package=survival) and included in `data/`.
-* **Heart failure, INCOR–FMUSP**: the authors are authorized to use these data but not to
-  share them, so they are **not** included. Users with access can pass the file with
-  `python applications/applications.py --incor PATH`.
+* **Colon cancer** (Moertel et al., 1990): distributed with the R package `survival` and
+  included in `data/`. The paper uses death from any cause (`etype == 2`), with the three
+  treatment arms pooled.
 
 ## Bootstrap standard errors (Tables 3 and 4)
 
 `applications/bootstrap.py` resamples the (time, event) pairs with replacement
-(Efron, 1981), refits the three EGP models and prints bootstrap standard errors for ξ and σ,
+(Efron, 1981), refits the three EGP models and prints bootstrap standard errors for ξ and σ, and for the
+differences between the three estimates of ξ (the models are refitted to the same resamples),
 together with the number of resamples that did not converge within the iteration limit
 (`--max-iter`, default 101 as in the simulation; the paper's applications use 1000):
 
-    python applications/bootstrap.py [--incor PATH] [--B 1000] [--cores N] [--out FILE] [--max-iter 1000]
+    python applications/bootstrap.py [--B 1000] [--cores N] [--out FILE] [--max-iter 1000]
 
-Each bladder group and the INCOR data use their own random seed, so the bladder
-standard errors do not depend on whether `--incor` is given. With B = 1000 and 30 cores the
-run takes about 50 minutes with `--max-iter 1000`.
+Each dataset uses its own fixed random seed.
 
 ## License
 

@@ -10,9 +10,11 @@ Bootstrap standard errors (standard deviation of the replicates) are printed and
 all replicates are saved to a csv.
 
 Bladder data: placebo (rx=1) and thiotepa (rx=2) groups, resampled separately.
-INCOR-FMUSP data: not distributed (see applications.py); pass --incor PATH.
+Colon cancer data: death from any cause, the three arms pooled (see applications.py).
+Since the three models are refitted to the same resamples, bootstrap standard errors
+of the differences between their estimates of xi are also printed.
 
-Usage:  python bootstrap.py [--incor PATH] [--B 1000] [--cores 24] [--out boot.csv] [--max-iter 101]
+Usage:  python bootstrap.py [--B 1000] [--cores 24] [--out boot.csv] [--max-iter 101]
 """
 import argparse
 import os
@@ -52,11 +54,10 @@ def bladder(rx):
     return df["duration"].to_numpy() / 30, df["event"].to_numpy()
 
 
-def incor(path):
-    df = pd.read_csv(path)
-    df = first_episode(df, "CASO_NUMER", "DAT_ENT_PR", "TEMPO")
-    df = df.dropna(subset=["DELTA", "duration"])
-    return df["duration"].to_numpy(), df["DELTA"].to_numpy()
+def colon():
+    df = pd.read_csv(os.path.join(HERE, "..", "data", "colon.csv"))
+    df = df[(df["etype"] == 2) & (df["time"] > 0)]
+    return df["time"].to_numpy() / 30.44, df["status"].to_numpy()
 
 
 def fit(t, e, kernel):
@@ -84,7 +85,6 @@ def job(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--incor", help="path to the INCOR-FMUSP csv (not distributed)")
     ap.add_argument("--B", type=int, default=1000)
     ap.add_argument("--cores", type=int, default=os.cpu_count())
     ap.add_argument("--out", default="bootstrap_replicates.csv")
@@ -95,12 +95,12 @@ def main():
 
     DATA["Bladder placebo"] = bladder(1)
     DATA["Bladder thiotepa"] = bladder(2)
-    if a.incor:
-        DATA["INCOR"] = incor(a.incor)
-    seeds = {name: s for s, name in enumerate(DATA, start=1)}
+    DATA["Colon death"] = colon()
+    # fixed seeds per dataset (seed 3 was used by a dataset no longer included)
+    seeds = {"Bladder placebo": 1, "Bladder thiotepa": 2, "Colon death": 4}
     jobs = [(name, seeds[name], k, b) for name in DATA for k in KERNELS
             for b in range(a.B + 1)]
-    # longest jobs (INCOR) first, for better load balancing
+    # longest jobs (colon) first, for better load balancing
     jobs.sort(key=lambda j: -len(DATA[j[0]][0]))
 
     t0 = time.time()
@@ -122,6 +122,15 @@ def main():
             print(f"{name:17s} {k:9s} {len(DATA[name][0]):5d} {est.xi:8.4f} {ok.xi.std():8.4f} "
                   f"{est.sigma:10.4f} {ok.sigma.std():9.4f} "
                   f"{bs.xi.isna().sum():6d} {(ok.converged == 0).sum():8d} {int(est.converged):5d}")
+
+    print("\nDifferences between estimates of xi (same resamples):")
+    for name in DATA:
+        g = df[df.data == name]
+        est = g[g.b == 0].set_index("kernel").xi
+        w = g[g.b > 0].pivot(index="b", columns="kernel", values="xi")
+        for k1, k2 in [("Beta", "Bernstein"), ("Beta", "Histogram"), ("Histogram", "Bernstein")]:
+            d, se = est[k1] - est[k2], (w[k1] - w[k2]).std()
+            print(f"  {name:17s} {k1}-{k2:10s} diff={d:8.4f} SE={se:8.4f} diff/SE={d / se:6.2f}")
 
 
 if __name__ == "__main__":
