@@ -7,3 +7,4 @@ simulation_results.csv
 # never commit the INCOR-FMUSP data
 dados*.csv
 *incor*.csv
+bootstrap_replicates*.csv

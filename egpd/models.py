@@ -322,7 +322,7 @@ class Semi_Ext_Gen_Pareto:
             genpareto.cdf(t,Ѳ[0],loc=Ѳ[1],scale=Ѳ[2])
         )
 
-    def fit(self,data,m=None,debug=False,partial_debug=False,kernel="Bernstein"):
+    def fit(self,data,m=None,debug=False,partial_debug=False,kernel="Bernstein",max_iter=101):
 
         # HARD RESET
         self.model = None
@@ -474,9 +474,10 @@ class Semi_Ext_Gen_Pareto:
             if math.isnan(abs(ξ_new-Ѳ[-1][0])):
                 raise FloatingPointError("shape update is NaN")
 
-            if abs(ξ_new-Ѳ[-1][0]) < eps:
+            self.converged = abs(ξ_new-Ѳ[-1][0]) < eps
+            if self.converged:
                 cond = False
-            if n_iter > 100:  # at most 101 updates of (xi, sigma)
+            if n_iter >= max_iter:  # at most max_iter updates of (xi, sigma)
                 # print(f"ERROR, number of iteration achieved maximum {n_iter}")
                 cond = False
 

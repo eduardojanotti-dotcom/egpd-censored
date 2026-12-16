@@ -26,6 +26,7 @@ egpd/models.py                   models and the iterative estimation procedure
 simulation/run_simulation.py     Monte Carlo study (Section 4)
 simulation/summary_tables.py     Tables S1–S11 of the Supplementary Material
 applications/applications.py     real-data applications (Section 5) and Figures
+applications/bootstrap.py        bootstrap standard errors (Tables 3 and 4)
 data/bladder.csv                 bladder cancer recurrence data (R package survival)
 results/simulation_results.csv.gz  simulation output used in the paper
 ```
@@ -84,6 +85,19 @@ safeguard is triggered.
 * **Heart failure, INCOR–FMUSP**: the authors are authorized to use these data but not to
   share them, so they are **not** included. Users with access can pass the file with
   `python applications/applications.py --incor PATH`.
+
+## Bootstrap standard errors (Tables 3 and 4)
+
+`applications/bootstrap.py` resamples the (time, event) pairs with replacement
+(Efron, 1981), refits the three EGP models and prints bootstrap standard errors for ξ and σ,
+together with the number of resamples that did not converge within the iteration limit
+(`--max-iter`, default 101 as in the simulation; the paper's applications use 1000):
+
+    python applications/bootstrap.py [--incor PATH] [--B 1000] [--cores N] [--out FILE] [--max-iter 1000]
+
+Each bladder group and the INCOR data use their own random seed, so the bladder
+standard errors do not depend on whether `--incor` is given. With B = 1000 and 30 cores the
+run takes about 50 minutes with `--max-iter 1000`.
 
 ## License
 
