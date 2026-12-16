@@ -90,8 +90,7 @@ safeguard is triggered.
 ## Bootstrap standard errors (Tables 3 and 4)
 
 `applications/bootstrap.py` resamples the (time, event) pairs with replacement
-(Efron, 1981), refits the three EGP models and prints bootstrap standard errors for ξ and σ, and for the
-differences between the three estimates of ξ (the models are refitted to the same resamples),
+(Efron, 1981), refits the three EGP models and prints bootstrap standard errors for ξ and σ,
 together with the number of resamples that did not converge within the iteration limit
 (`--max-iter`, default 101 as in the simulation; the paper's applications use 1000):
 

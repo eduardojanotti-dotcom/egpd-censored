@@ -11,8 +11,6 @@ all replicates are saved to a csv.
 
 Bladder data: placebo (rx=1) and thiotepa (rx=2) groups, resampled separately.
 Colon cancer data: death from any cause, the three arms pooled (see applications.py).
-Since the three models are refitted to the same resamples, bootstrap standard errors
-of the differences between their estimates of xi are also printed.
 
 Usage:  python bootstrap.py [--B 1000] [--cores 24] [--out boot.csv] [--max-iter 101]
 """
@@ -122,15 +120,6 @@ def main():
             print(f"{name:17s} {k:9s} {len(DATA[name][0]):5d} {est.xi:8.4f} {ok.xi.std():8.4f} "
                   f"{est.sigma:10.4f} {ok.sigma.std():9.4f} "
                   f"{bs.xi.isna().sum():6d} {(ok.converged == 0).sum():8d} {int(est.converged):5d}")
-
-    print("\nDifferences between estimates of xi (same resamples):")
-    for name in DATA:
-        g = df[df.data == name]
-        est = g[g.b == 0].set_index("kernel").xi
-        w = g[g.b > 0].pivot(index="b", columns="kernel", values="xi")
-        for k1, k2 in [("Beta", "Bernstein"), ("Beta", "Histogram"), ("Histogram", "Bernstein")]:
-            d, se = est[k1] - est[k2], (w[k1] - w[k2]).std()
-            print(f"  {name:17s} {k1}-{k2:10s} diff={d:8.4f} SE={se:8.4f} diff/SE={d / se:6.2f}")
 
 
 if __name__ == "__main__":
