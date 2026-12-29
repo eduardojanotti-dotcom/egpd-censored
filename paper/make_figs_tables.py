@@ -46,22 +46,30 @@ for a, (c, t) in zip(ax, [("exp", "Exponential censoring"), ("unif", "Uniform ce
     a.set_yticks(range(6), [LAB[s] for s in SH]); a.set_ylim(5.5, -.5); a.set_xlabel("Estimated / true 0.99 quantile"); a.tick_params(axis="y", length=0)
 h, l = ax[0].get_legend_handles_labels(); f.legend(h, ["Bayesian Bernstein" if v == "Bayes" else v for v in l], ncol=6, columnspacing=1.2, handletextpad=.4, loc="upper center", bbox_to_anchor=(.5, 1.05), frameon=False); save(f, "fig2")
 # ---- Figure 3: applications
-f, ax = plt.subplots(2, 3, figsize=(7.4, 4.9)); BC = np.load(S+"applications_bayes_curves.npz"); boot = pd.read_csv(S+"applications_tail_summaries.csv.gz"); boot = boot[boot.b == 0]
+f4, ax4 = plt.subplots(1, 3, figsize=(7.4, 2.7)); f, ax = plt.subplots(2, 3, figsize=(7.4, 4.9)); BC = np.load(S+"applications_bayes_curves.npz"); boot = pd.read_csv(S+"applications_tail_summaries.csv.gz"); boot = boot[boot.b == 0]
 for j, (nm, (t, e)) in enumerate(A.DATA.items()):
     a, g = ax[0, j], ax[1, j]; T = t.max(); x = np.linspace(1e-6, 2*T, 600)
     s = np.sort(np.unique(t[e])); r = np.array([(t >= v).sum() for v in s]); k = np.array([(t[e] == v).sum() for v in s])
     km = np.cumprod(1-k/r); gw = np.cumsum(k/(r*np.maximum(r-k, 1e-9))); lg = np.log(-np.log(km)); se = np.sqrt(gw)/np.abs(np.log(km))
     xs = np.r_[0, s, T]; pad = lambda v: np.r_[1, v, v[-1]]
     a.fill_between(xs, pad(np.exp(-np.exp(lg+1.96*se))), pad(np.exp(-np.exp(lg-1.96*se))), step="post", color="#dddddd", lw=0, label="KM 95% band")
+    # Figure 4: fitted survival / Kaplan-Meier, on a fine grid that includes both sides of every jump; after the longest follow-up T the Kaplan-Meier estimate is held constant
+    b4 = ax4[j]; xr = np.unique(np.r_[np.linspace(1e-6, 2*T, 6001), T, s, s*(1-1e-9)]); kr = np.r_[1, km][np.searchsorted(s, xr, side="right")]
+    b4.fill_between(xs, pad(np.exp(-np.exp(lg+1.96*se))/km), pad(np.exp(-np.exp(lg-1.96*se))/km), step="post", color="#dddddd", lw=0, label="KM 95% band / KM"); b4.axhline(1, color="#222", lw=.9)
+    b4.set_ylim(*[(.3, 1.65), (.3, 1.65), (.5, 1.15)][j]); b4.set_xlim(0, 2*T); b4.axvline(T, color="#888", lw=.8, ls=(0, (6, 4))); b4.set_xlabel("Months"); b4.set_title(["Bladder, placebo", "Bladder, thiotepa", "Colon cancer"][j], fontsize=10)
+    def ratio(l, y, c):
+        b4.plot(xr, y/kr, color=C[c][0], ls=C[c][2], lw=1.4, label=l); z = y/kr; w = xr <= T; print("ratio", nm, l, "within follow-up: min %.3f max %.3f, at T %.3f" % (z[w].min(), z[w].max(), z[w][-1]), "at 1.5T %.3f, at 2T %.3f" % (np.interp(1.5*T, xr, z), z[-1]))
     a.step(xs, pad(km), where="post", color="#222", lw=.9, label="Kaplan–Meier")
     for kn in ("Beta", "Bernstein", "Histogram"):
         b = boot[(boot.data == nm) & (boot.kernel == kn)].iloc[0]; sf, KK = A.sfv(t, e, b.xi, b.sigma, kn)
         a.plot(x, np.ravel(sf(genpareto.sf(x, b.xi, scale=b.sigma))), color=C[kn][0], ls=C[kn][2], lw=1.7, label=kn)
+        ratio(kn, np.ravel(sf(genpareto.sf(xr, b.xi, scale=b.sigma))), kn)
         uu = np.linspace(.001, .999, 999); g.plot(uu, np.ravel(KK.pdf(uu)), color=C[kn][0], ls=C[kn][2], lw=1.7)
         if kn == "Beta": print(nm, "kappa", KK.a)
         print(nm, kn, "S(T)", np.ravel(sf(np.array([genpareto.sf(T, b.xi, scale=b.sigma)]))), "S(2T)", np.ravel(sf(np.array([genpareto.sf(2*T, b.xi, scale=b.sigma)]))), "max |S-KM| on events", np.abs(np.ravel(sf(genpareto.sf(s, b.xi, scale=b.sigma)))-km).max().round(3))
     bx, bS, bw = (BC[f"{j}_{k}"] for k in "xSw"); from scipy.stats import beta as bd
     a.fill_between(bx, bS[1], bS[2], color=C["Bayes"][0], alpha=.13, lw=0, label="Bayesian 95% band"); a.plot(bx, bS[0], color=C["Bayes"][0], ls=C["Bayes"][2], lw=1.7, label="Bayesian Bernstein")
+    ratio("Bayesian Bernstein", np.exp(np.interp(xr, np.r_[0, bx], np.r_[0, np.log(bS[0])])), "Bayes")
     g.plot(uu, sum(bw[k]*bd.pdf(uu, k+1, 10-k) for k in range(10)), color=C["Bayes"][0], ls=C["Bayes"][2], lw=1.7)
     nl = lambda v: -(np.log((1-1/(1+np.exp(-v[0])))*np.exp(v[1])*np.exp(-np.exp(v[1])*t[e])).sum()+np.log(1/(1+np.exp(-v[0]))+(1-1/(1+np.exp(-v[0])))*np.exp(-np.exp(v[1])*t[~e])).sum())
     c = min((minimize(nl, [q0, -np.log(t.mean())], method="Nelder-Mead", options=dict(maxiter=4000)) for q0 in (-2, 0, 1)), key=lambda r: r.fun).x; pi = 1/(1+np.exp(-c[0]))
@@ -70,6 +78,7 @@ for j, (nm, (t, e)) in enumerate(A.DATA.items()):
     g.set_ylim(0, 6); g.set_xlim(0, 1); g.set_xlabel("$u$")
 ax[0, 0].set_ylabel("Survival probability"); ax[1, 0].set_ylabel("$\\hat h(u)$"); f.tight_layout()
 h, l = ax[0, 0].get_legend_handles_labels(); f.legend(h, l, ncol=4, loc="upper center", bbox_to_anchor=(.5, 1.09), frameon=False, fontsize=8.5, columnspacing=1.2, handlelength=2.2); save(f, "fig3")
+ax4[0].set_ylabel("Fitted survival / Kaplan–Meier"); f4.tight_layout(); h, l = ax4[0].get_legend_handles_labels(); f4.legend(h, l, ncol=5, loc="upper center", bbox_to_anchor=(.5, 1.08), frameon=False, fontsize=8.5, columnspacing=1.2, handlelength=2.2); save(f4, "fig4")
 # ---- tables
 def num(v, fmt):
     if abs(v) >= 1e5: e = int(np.floor(np.log10(abs(v)))); return f"${v/10**e:.0f}{{\\cdot}}10^{{{e}}}$" if round(v/10**e) < 10 else f"$10^{{{e+1}}}$"
