@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Monte Carlo study of the paper (Section 4).
+Complementary Monte Carlo study with GPD data (Supplementary Material, Tables S1-S11).
 
 Event times ~ GPD(xi, sigma=1); censoring times ~ GPD(xi_c, sigma_c), independent.
 1000 replications for every combination of

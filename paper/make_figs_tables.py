@@ -88,7 +88,7 @@ def tex(df, idx, cap, lab, fmt="{:.2f}", cols=NM, long=False, note=None):
     n = len(idx); o = []
     hd = " & ".join(idx+list(cols))+" \\\\ \\midrule"; al = "l"*n+"r"*len(cols)
     if long: o += [f"\\begin{{longtable}}{{{al}}}", f"\\caption{{{cap}}}\\label{{{lab}}}\\\\ \\toprule", hd, "\\endfirsthead \\toprule", hd, "\\endhead \\bottomrule \\endfoot"]
-    else: o += ["\\begin{table}[htbp]\\centering\\small\\setlength{\\tabcolsep}{2.5pt}", f"\\caption{{{cap}}}\\label{{{lab}}}", f"\\begin{{tabular}}{{{al}}} \\toprule", hd]
+    else: o += ["\\begin{table}[!htb]\\centering\\small\\setlength{\\tabcolsep}{2.5pt}", f"\\caption{{{cap}}}\\label{{{lab}}}", f"\\begin{{tabular}}{{{al}}} \\toprule", hd]
     prev = None
     for i, r in df.iterrows():
         i = i if isinstance(i, tuple) else (i,)
@@ -113,7 +113,7 @@ def comb(w):
     a, b = M(w, ["ctype", "H"])[mc], E(w, ["ctype", "H"])[mc]
     return a.join(b, rsuffix="_e")
 def tex2(w, cap, lab):
-    t = comb(w); o = ["\\begin{table}[htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{2.2pt}", f"\\caption{{{cap}}}\\label{{{lab}}}", "\\begin{tabular}{llrrrrrrcrrrrrr} \\toprule",
+    t = comb(w); o = ["\\begin{table}[!htb]\\centering\\footnotesize\\setlength{\\tabcolsep}{2.2pt}", f"\\caption{{{cap}}}\\label{{{lab}}}", "\\begin{tabular}{llrrrrrrcrrrrrr} \\toprule",
       " & & \\multicolumn{6}{c}{Median ratio} & & \\multicolumn{6}{c}{Typical error factor}\\\\ \\cmidrule{3-8}\\cmidrule{10-15}",
       "Cens. & $H$ & GPD & Beta & Bern. & Hist. & Bayes & POT & & GPD & Beta & Bern. & Hist. & Bayes & POT\\\\ \\midrule"]
     fm = lambda v: f"{v:,.0f}".replace(",", "{,}") if v >= 100 else (f"{v:.1f}" if v >= 10 else f"{v:.2f}"); pr = None
@@ -135,7 +135,7 @@ for c, nmq in (("r99", "0.99"), ("r999", "0.999")):
 # ---- Bayesian intervals: coverage and width
 xv = by.index.get_level_values("xi"); cv = pd.DataFrame({"xi": (by.xi_l < xv) & (xv < by.xi_u), "r99": (by.r99_l < 0) & (by.r99_u > 0), "r999": (by.r999_l < 0) & (by.r999_u > 0), "S": (by.S2_l <= by.Strue_2max) & (by.Strue_2max <= by.S2_u)})*100.
 cv["w99"] = np.exp(by.r99_u-by.r99_l); g = cv.groupby(["ctype", "H", "n"]); t = g[["xi", "r99", "r999", "S"]].mean(); t["w99"] = g.w99.median(); pass
-o = ["\\begin{table}[htbp]\\centering\\small\\setlength{\\tabcolsep}{4pt}", "\\caption{Bayesian Bernstein fit: coverage (\\%) of the 95\\% posterior intervals for the $0.99$ and $0.999$ quantiles, and median ratio of the upper to the lower limit of the interval for the $0.99$ quantile, over both values of $\\xi$ and both censoring proportions (800 samples per entry)}\\label{tab:cover}",
+o = ["\\begin{table}[!htb]\\centering\\small\\setlength{\\tabcolsep}{4pt}", "\\caption{Bayesian Bernstein fit: coverage (\\%) of the 95\\% posterior intervals for the $0.99$ and $0.999$ quantiles, and median ratio of the upper to the lower limit of the interval for the $0.99$ quantile, over both values of $\\xi$ and both censoring proportions (800 samples per entry)}\\label{tab:cover}",
      "\\begin{tabular}{llrrrcrrrcrrr} \\toprule", " & & \\multicolumn{3}{c}{Coverage, $q_{0.99}$} & & \\multicolumn{3}{c}{Coverage, $q_{0.999}$} & & \\multicolumn{3}{c}{Upper/lower, $q_{0.99}$}\\\\ \\cmidrule{3-5}\\cmidrule{7-9}\\cmidrule{11-13}", "Cens. & $H$ & 100 & 500 & 1000 & & 100 & 500 & 1000 & & 100 & 500 & 1000\\\\ \\midrule"]; pr = None
 for c in ("exp", "unif"):
     if pr: o.append("\\addlinespace")

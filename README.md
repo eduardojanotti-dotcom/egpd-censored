@@ -40,7 +40,7 @@ simulation_misspecified/             main Monte Carlo study (Section 4)
   ml_table.py                          direct maximum likelihood for the Bernstein model (Table S18)
   claims.py, claims_bayes.py, claims_shapes.py,
   bayes_tables.py                      numbers quoted in the text
-  sensitivity.py                       same sample, different fitted perturbation (Section 4.4)
+  sensitivity.py                       same sample, different fitted perturbation (Section 4.3)
 simulation/                          complementary study with GPD data (Tables S1-S11)
 applications/
   applications.py, bootstrap.py        iterative fits and bootstrap replicates
