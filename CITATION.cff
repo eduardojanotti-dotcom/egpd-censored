@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article below."
 title: "egpd-censored: Extended generalized Pareto models for right-censored survival data"
-version: 1.0.0
-date-released: 2026-11-18
+version: 2.0.0
+date-released: 2026-12-29
 license: MIT
 repository-code: "https://github.com/eduardojanotti-dotcom/egpd-censored"
 authors: &authors
@@ -22,9 +22,7 @@ keywords:
   - right censoring
   - long-term survival
 preferred-citation:
-  type: article
-  title: "Long-Term Tail Modeling in Survival Analysis via Extended Generalized Pareto Distributions"
+  type: unpublished
+  title: "Tail Extrapolation from Right-Censored Data with Extended Generalized Pareto Models: Algorithms and a Monte Carlo Comparison"
   authors: *authors
-  journal: "Journal of Applied Statistics"
-  status: submitted
   year: 2026

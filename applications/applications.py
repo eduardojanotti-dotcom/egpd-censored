@@ -3,7 +3,7 @@
 Real-data applications of the paper (Section 5).
 
 Bladder cancer recurrence (data/bladder.csv, from the R package `survival`):
-    first recurrence, placebo (rx=1) and thiotepa (rx=2), time = stop / 30.
+    first recurrence, placebo (rx=1) and thiotepa (rx=2), time in months.
 Colon cancer (data/colon.csv, from the R package `survival`):
     death from any cause (etype=2), the three arms pooled, time = days / 30.44 (months).
 
@@ -51,7 +51,7 @@ def bladder(rx):
     df = pd.read_csv(os.path.join(HERE, "..", "data", "bladder.csv"))
     df = first_episode(df, "id", "enum", "stop")
     df = df[df["rx"] == rx].dropna(subset=["event", "duration"])
-    return df["duration"].to_numpy() / 30, df["event"].to_numpy()
+    return df["duration"].to_numpy().astype(float), df["event"].to_numpy()
 
 
 def colon():
@@ -111,9 +111,9 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
 
-    t, e = bladder(1); fit_and_plot("Bladder, placebo", t, e, 5, "b4.png", "b5.png", a.outdir)
-    t, e = bladder(2); fit_and_plot("Bladder, thiotepa", t, e, 5, "a4.png", "a5.png", a.outdir)
-    t, e = colon(); fit_and_plot("Colon cancer, death", t, e, 300, "d4.png", "d5.png", a.outdir)
+    t, e = bladder(1); fit_and_plot("Bladder, placebo", t, e, 118, "b4.png", "b5.png", a.outdir)
+    t, e = bladder(2); fit_and_plot("Bladder, thiotepa", t, e, 118, "a4.png", "a5.png", a.outdir)
+    t, e = colon(); fit_and_plot("Colon cancer, death", t, e, 218, "d4.png", "d5.png", a.outdir)
 
 
 if __name__ == "__main__":

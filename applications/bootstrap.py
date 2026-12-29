@@ -49,7 +49,7 @@ def bladder(rx):
     df = pd.read_csv(os.path.join(HERE, "..", "data", "bladder.csv"))
     df = first_episode(df, "id", "enum", "stop")
     df = df[df["rx"] == rx].dropna(subset=["event", "duration"])
-    return df["duration"].to_numpy() / 30, df["event"].to_numpy()
+    return df["duration"].to_numpy().astype(float), df["event"].to_numpy()
 
 
 def colon():

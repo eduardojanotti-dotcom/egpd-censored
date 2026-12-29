@@ -8,3 +8,5 @@ simulation_results.csv
 dados*.csv
 *incor*.csv
 bootstrap_replicates*.csv
+figs/
+tabs/
