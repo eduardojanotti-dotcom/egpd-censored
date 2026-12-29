@@ -3,8 +3,8 @@
 Code for the paper
 
 > Janotti, E., Henriques-Rodrigues, L. and Pedroso-de-Lima, A. C.
-> *Tail Extrapolation from Right-Censored Data with Extended Generalized Pareto Models:
-> Algorithms and a Monte Carlo Comparison.*
+> *Sensitivity of Survival Extrapolation to the Perturbation of a Generalized Pareto Model:
+> A Monte Carlo Study with Right-Censored Data.*
 
 An earlier version is available as [arXiv:2609.28321](https://arxiv.org/abs/2609.28321)
 (*Long-Term Tail Modeling in Survival Analysis via Extended Generalized Pareto Distributions*).
@@ -40,6 +40,7 @@ simulation_misspecified/             main Monte Carlo study (Section 4)
   ml_table.py                          direct maximum likelihood for the Bernstein model (Table S18)
   claims.py, claims_bayes.py, claims_shapes.py,
   bayes_tables.py                      numbers quoted in the text
+  sensitivity.py                       same sample, different fitted perturbation (Section 4.4)
 simulation/                          complementary study with GPD data (Tables S1-S11)
 applications/
   applications.py, bootstrap.py        iterative fits and bootstrap replicates
