@@ -3,8 +3,8 @@
 Code for the paper
 
 > Janotti, E., Henriques-Rodrigues, L. and Pedroso-de-Lima, A. C.
-> *Sensitivity of Survival Extrapolation to the Perturbation of a Generalized Pareto Model:
-> A Monte Carlo Study with Right-Censored Data.*
+> *Extreme Quantile Estimation from Right-Censored Data with Semiparametric Generalized Pareto Models:
+> Algorithms and a Monte Carlo Comparison.*
 
 An earlier version is available as [arXiv:2609.28321](https://arxiv.org/abs/2609.28321)
 (*Long-Term Tail Modeling in Survival Analysis via Extended Generalized Pareto Distributions*).

@@ -23,6 +23,6 @@ keywords:
   - long-term survival
 preferred-citation:
   type: unpublished
-  title: "Sensitivity of Survival Extrapolation to the Perturbation of a Generalized Pareto Model: A Monte Carlo Study with Right-Censored Data"
+  title: "Extreme Quantile Estimation from Right-Censored Data with Semiparametric Generalized Pareto Models: Algorithms and a Monte Carlo Comparison"
   authors: *authors
   year: 2026
